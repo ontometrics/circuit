@@ -1,0 +1,37 @@
+[package]
+name = "circuit"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["Ontometrics <dev@ontometrics.com>"]
+description = "Closed-loop failure reporting. A Wiener-style 'circuit' for app failures: every event has a typed kind, a causal chain, multiple redundant sinks, and a quorum rule requiring at least one user-facing sink. Kills the silent-disappear bug class structurally."
+repository = "https://github.com/ontometrics/circuit"
+readme = "README.md"
+keywords = ["cybernetics", "observability", "feedback", "telemetry", "reliability"]
+categories = ["development-tools", "rust-patterns"]
+
+[lib]
+name = "circuit"
+path = "src/lib.rs"
+
+[[bin]]
+name = "circuit-test"
+path = "src/bin/circuit-test.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+
+# Discord webhook sink — HTTP POST only via ureq (pure blocking, no
+# async runtime, rustls-native, smaller binary than reqwest, no
+# openssl). Cross-compiles cleanly to iOS/Android.
+ureq = { version = "2", default-features = false, features = ["tls", "json"], optional = true }
+
+[features]
+default = ["discord"]
+discord = ["ureq"]
+
+[dev-dependencies]
+googletest = "0.12"
